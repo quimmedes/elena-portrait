@@ -130,12 +130,12 @@ function deform(d, out) {
   z += 0.03 * mu;
   const mc = Math.exp(-Math.pow((d.y + 0.46) / 0.035, 2)) * Math.exp(-Math.pow(d.x / 0.30, 2)) * front;
   z -= 0.025 * mc;
-  const nb = Math.exp(-Math.pow(d.x / 0.055, 2)) * Math.exp(-Math.pow((d.y + 0.02) / 0.32, 2)) * front;
-  z += 0.075 * nb;
-  const nt = gauss(d, 0, -0.25, 0.97, 0.075);
-  z += 0.085 * nt; y -= 0.015 * nt;
-  const al = gauss(d, 0.17, -0.30, 0.93, 0.055) + gauss(d, -0.17, -0.30, 0.93, 0.055);
-  z += 0.04 * al; x += Math.sign(d.x || 1) * 0.015 * al;
+  const nb = Math.exp(-Math.pow(d.x / 0.06, 2)) * Math.exp(-Math.pow((d.y + 0.02) / 0.32, 2)) * front;
+  z += 0.088 * nb;
+  const nt = gauss(d, 0, -0.25, 0.97, 0.085);
+  z += 0.105 * nt; y -= 0.015 * nt;
+  const al = gauss(d, 0.185, -0.30, 0.93, 0.06) + gauss(d, -0.185, -0.30, 0.93, 0.06);
+  z += 0.052 * al; x += Math.sign(d.x || 1) * 0.022 * al;
   return out.set(x, y, z);
 }
 function headNormal(p, out) {
@@ -190,35 +190,40 @@ const lidMat = makeSkinMaterial(false);
 lidMat.side = THREE.DoubleSide;
 const skinMat = makeSkinMaterial(false);
 
-function makeIrisTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'); const cx = 128, cy = 128;
-  g.fillStyle = '#000000'; g.fillRect(0, 0, 256, 256);
-  const grad = g.createRadialGradient(cx, cy, 10, cx, cy, 128);
-  grad.addColorStop(0, '#2a1a10');
-  grad.addColorStop(0.45, '#7a5a36');
-  grad.addColorStop(0.8, '#5d4526');
-  grad.addColorStop(0.95, '#2c1e10');
-  grad.addColorStop(1, '#000000');
-  g.fillStyle = grad; g.beginPath(); g.arc(cx, cy, 128, 0, 7); g.fill();
-  for (let i = 0; i < 2200; i++) {
+function makeEyeTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  const sg = g.createLinearGradient(0, 0, 0, 512);
+  sg.addColorStop(0, '#d8d2cb');
+  sg.addColorStop(0.5, '#f6f1ea');
+  sg.addColorStop(1, '#ddd6cd');
+  g.fillStyle = sg; g.fillRect(0, 0, 1024, 512);
+  const cx = 256, cy = 256, R = 80;
+  const grad = g.createRadialGradient(cx, cy, 8, cx, cy, R);
+  grad.addColorStop(0, '#241610');
+  grad.addColorStop(0.4, '#6f5232');
+  grad.addColorStop(0.75, '#8a6a40');
+  grad.addColorStop(0.92, '#4a3418');
+  grad.addColorStop(1, '#140d08');
+  g.fillStyle = grad; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+  for (let i = 0; i < 1600; i++) {
     const a = Math.random() * Math.PI * 2;
-    const r0 = 30 + Math.random() * 20, r1 = 70 + Math.random() * 58;
+    const r0 = 20 + Math.random() * 14, r1 = 42 + Math.random() * 36;
     const light = Math.random() > 0.5;
     g.strokeStyle = light
-      ? 'rgba(196,160,110,' + (0.05 + Math.random() * 0.18) + ')'
-      : 'rgba(30,20,10,' + (0.05 + Math.random() * 0.20) + ')';
-    g.lineWidth = 0.6 + Math.random() * 1.4;
+      ? 'rgba(205,170,115,' + (0.06 + Math.random() * 0.2) + ')'
+      : 'rgba(25,15,8,' + (0.06 + Math.random() * 0.22) + ')';
+    g.lineWidth = 0.5 + Math.random() * 1.2;
     g.beginPath();
     g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-    g.lineTo(cx + Math.cos(a + 0.05) * r1, cy + Math.sin(a + 0.05) * r1);
+    g.lineTo(cx + Math.cos(a + 0.04) * r1, cy + Math.sin(a + 0.04) * r1);
     g.stroke();
   }
-  g.strokeStyle = 'rgba(210,180,130,0.25)'; g.lineWidth = 5;
-  g.beginPath(); g.arc(cx, cy, 44, 0, 7); g.stroke();
-  g.fillStyle = '#000000'; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
-  g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineWidth = 10;
-  g.beginPath(); g.arc(cx, cy, 123, 0, 7); g.stroke();
+  g.strokeStyle = 'rgba(215,185,135,0.3)'; g.lineWidth = 3;
+  g.beginPath(); g.arc(cx, cy, 27, 0, 7); g.stroke();
+  g.fillStyle = '#050505'; g.beginPath(); g.arc(cx, cy, 25, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.9)'; g.lineWidth = 6;
+  g.beginPath(); g.arc(cx, cy, R - 3, 0, 7); g.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -231,7 +236,7 @@ function makeHairTexture() {
   g.clearRect(0, 0, 256, 512);
   for (let i = 0; i < 150; i++) {
     const x = Math.random() * 256;
-    const shade = 35 + Math.random() * 55;
+    const shade = 30 + Math.random() * 50;
     g.strokeStyle = 'rgba(' + Math.round(shade + 30) + ',' + Math.round(shade * 0.65 + 15) + ',' + Math.round(shade * 0.45 + 10) + ',' + (0.35 + Math.random() * 0.6) + ')';
     g.lineWidth = 0.6 + Math.random() * 2.2;
     g.beginPath();
@@ -347,8 +352,7 @@ for (const side of [1, -1]) {
   scene.add(new THREE.Mesh(innerGeo, skinMat));
 }
 
-const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf4efe9, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-const irisMat = new THREE.MeshPhysicalMaterial({ map: makeIrisTexture(), roughness: 0.35, clearcoat: 1.0, clearcoatRoughness: 0.04 });
+const eyeMat = new THREE.MeshPhysicalMaterial({ map: makeEyeTexture(), roughness: 0.28, clearcoat: 1.0, clearcoatRoughness: 0.06 });
 const darkHairMat = new THREE.MeshStandardMaterial({ color: 0x1c120c, roughness: 0.55, side: THREE.DoubleSide });
 const lidBlinks = [];
 const EYE_R = 0.11, LID_R = 0.118;
@@ -363,17 +367,8 @@ for (const side of [1, -1]) {
   group.lookAt(center.clone().add(forward));
   scene.add(group);
 
-  const sclera = new THREE.Mesh(new THREE.SphereGeometry(EYE_R, 48, 32), scleraMat);
+  const sclera = new THREE.Mesh(new THREE.SphereGeometry(EYE_R, 64, 48), eyeMat);
   group.add(sclera);
-
-  const irisGeo = new THREE.CircleGeometry(0.052, 48);
-  const ip = irisGeo.attributes.position;
-  for (let i = 0; i < ip.count; i++) {
-    const x = ip.getX(i), y = ip.getY(i);
-    ip.setZ(i, Math.sqrt(Math.max(0.0001, 0.1108 * 0.1108 - x * x - y * y)));
-  }
-  irisGeo.computeVertexNormals();
-  group.add(new THREE.Mesh(irisGeo, irisMat));
 
   const lidTilt = new THREE.Group();
   lidTilt.rotation.z = side * 0.08;
@@ -389,11 +384,11 @@ for (const side of [1, -1]) {
 
   const upperLashes = [];
   const rhoU = LID_R * Math.sin(1.22), yU = LID_R * Math.cos(1.22);
-  for (let i = 0; i < 36; i++) {
-    const beta = -1.15 + 2.3 * i / 35 + (Math.random() - 0.5) * 0.05;
+  for (let i = 0; i < 44; i++) {
+    const beta = -1.15 + 2.3 * i / 43 + (Math.random() - 0.5) * 0.05;
     const o = V(Math.sin(beta), 0, Math.cos(beta));
     const m = V(o.x * rhoU, yU, o.z * rhoU);
-    const s = 0.8 + Math.random() * 0.4;
+    const s = 0.75 + Math.random() * 0.35;
     upperLashes.push({
       points: [
         m.clone(),
@@ -401,10 +396,19 @@ for (const side of [1, -1]) {
         m.clone().addScaledVector(o, 0.018 * s).add(V(0, 0.038 * s, 0)),
         m.clone().addScaledVector(o, 0.030 * s).add(V(0, 0.050 * s, 0))
       ],
-      widths: [0.005, 0.004, 0.0025, 0.0008]
+      widths: [0.004, 0.0032, 0.002, 0.0007]
     });
   }
   lidBlink.add(new THREE.Mesh(ribbonsGeometry(upperLashes), darkHairMat));
+
+  const linerPts = [], linerW = [];
+  for (let i = 0; i <= 32; i++) {
+    const beta = -1.12 + 2.24 * i / 32;
+    const o = V(Math.sin(beta), 0, Math.cos(beta));
+    linerPts.push(V(o.x * rhoU, yU + 0.002, o.z * rhoU));
+    linerW.push(0.001 + 0.005 * Math.sin(Math.PI * i / 32));
+  }
+  lidBlink.add(new THREE.Mesh(ribbonsGeometry([{ points: linerPts, widths: linerW }]), darkHairMat));
 
   const lowerLashes = [];
   const rhoL = LID_R * Math.sin(1.13), yL = -LID_R * Math.cos(1.13);
@@ -512,7 +516,7 @@ scene.add(buildLip(false));
   scene.add(new THREE.Mesh(ribbonsGeometry(lineRibs), new THREE.MeshStandardMaterial({ color: 0x4a241f, roughness: 0.6, side: THREE.DoubleSide })));
 }
 
-const shellGeo = new THREE.SphereGeometry(1, 96, 96);
+const shellGeo = new THREE.SphereGeometry(1, 192, 192);
 {
   const pos = shellGeo.attributes.position;
   const dirs = [];
@@ -536,8 +540,8 @@ const shellGeo = new THREE.SphereGeometry(1, 96, 96);
   shellGeo.computeVertexNormals();
 }
 const shellMat = new THREE.MeshPhysicalMaterial({
-  color: 0x2a1a12, roughness: 0.5, sheen: 1.0,
-  sheenColor: new THREE.Color(0x9a6a3f), sheenRoughness: 0.6
+  color: 0x1c110b, roughness: 0.65, sheen: 0.6,
+  sheenColor: new THREE.Color(0x6a4526), sheenRoughness: 0.6
 });
 const shell = new THREE.Mesh(shellGeo, shellMat);
 shell.castShadow = true;
@@ -546,17 +550,18 @@ scene.add(shell);
 {
   const hairTex = makeHairTexture();
   const hairMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, map: hairTex, alphaTest: 0.35, side: THREE.DoubleSide,
-    roughness: 0.42, metalness: 0.0, sheen: 1.0,
-    sheenColor: new THREE.Color(0xa5764a), sheenRoughness: 0.45
+    color: 0xc9b29c, map: hairTex, alphaTest: 0.35, side: THREE.DoubleSide,
+    roughness: 0.48, metalness: 0.0, sheen: 0.8,
+    sheenColor: new THREE.Color(0x7a5636), sheenRoughness: 0.5
   });
   const ribbons = [];
   const d = new THREE.Vector3(), p = new THREE.Vector3(), n = new THREE.Vector3();
   let guard = 0;
-  while (ribbons.length < 110 && guard < 10000) {
+  while (ribbons.length < 200 && guard < 20000) {
     guard++;
-    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2;
-    const s = Math.sqrt(1 - u * u);
+    const a = Math.random() * Math.PI * 2;
+    const u = Math.random() < 0.45 ? 0.55 + Math.random() * 0.45 : Math.random() * 2 - 1;
+    const s = Math.sqrt(Math.max(0, 1 - u * u));
     d.set(s * Math.cos(a), u, s * Math.sin(a));
     if (d.z > 0.25 && d.y < 0.60) continue;
     if (d.y < -0.75) continue;
@@ -570,7 +575,7 @@ scene.add(shell);
     else if (d.z > 0.1) a1 = Math.sign(d.x || 1) * (1.6 + Math.random() * 0.9);
     else a1 = a0 + (Math.random() - 0.5) * 0.5;
     const endY = -1.3 - Math.random() * 0.9;
-    const width = 0.20 + Math.random() * 0.16;
+    const width = 0.24 + Math.random() * 0.18;
     const phase = Math.random() * Math.PI * 2;
     const pts = [], widths = [];
     const N = 24;
@@ -578,9 +583,10 @@ scene.add(shell);
       const t = i / N;
       const y = THREE.MathUtils.lerp(p0.y, endY, t);
       const ang = THREE.MathUtils.lerp(a0, a1, sstep(0, 0.4, t));
-      const sc = Math.sqrt(Math.max(0.05, 1 - Math.min(0.98, y * y)));
-      const baseR = Math.max(RX * sc, 0.34);
-      const flare = 0.02 + Math.max(0, -0.35 - y) * 0.16;
+      const sc = Math.sqrt(Math.max(0.0001, 1 - Math.min(0.9999, y * y)));
+      let baseR = RX * sc + 0.02;
+      if (y < -0.9) baseR = Math.max(baseR, 0.34 + (-0.9 - y) * 0.1);
+      const flare = 0.03 + Math.max(0, -0.35 - y) * 0.16;
       const wave = Math.sin(t * Math.PI * 3 + phase) * 0.035 * t;
       const r = baseR + flare + wave;
       pts.push(V(Math.sin(ang) * r, y, Math.cos(ang) * r * 0.92));
